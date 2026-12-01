@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Je parle français 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful, simple, big targets for an 8-year-old
+   IDEA: the textbook's dotted blue vocabulary box, turned into game cards
+   PICTURE: hand-drawn SVG calendars, clothes and zoo animals as the answers
+   COLOUR and TYPE: textbook magenta + cyan on white, sunny yellow for stars; Fredoka + Nunito
+   LAYOUT: magenta header with star counter, tab row, one game card centred */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141826);--ink:light-dark(#1d2233,#eef1f8);--soft:light-dark(#5b6479,#aab3c7);
+--box:light-dark(#e3f4fc,#1c2a3c);--dash:light-dark(#8fd3f2,#2f5c7a);--pink:#e6007e;--cyan:#0097d8;--card:light-dark(#fff,#1d2333);--good:#21a35a;--bad:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.fr,.tab,.opt.t{font-family:Fredoka,Nunito,sans-serif}
+header{background:var(--pink);color:#fff;padding:22px max(5vw,16px) 18px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:700}
+header p{margin:4px 0 0;opacity:.92;font-size:16px}
+.stars{display:flex;align-items:center;gap:8px;background:#fff;color:var(--pink);border-radius:40px;padding:6px 18px 6px 8px;font:700 26px Fredoka,sans-serif}
+.stars svg{width:38px;height:38px}
+.stars small{font-size:18px;opacity:.75}
+.ts{font-size:14px;opacity:.8;margin-left:4px}
+.prog{margin:0 0 4px;font-weight:800;color:var(--cyan);font-size:16px}
+.done{text-align:center;padding:10px 0}
+.done .big{font-size:20px;margin:8px 0}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);background:light-dark(#fdf0f7,#22192a)}
+.tab{flex:none;border:0;border-radius:30px;padding:10px 20px;font-size:18px;font-weight:600;background:var(--card);color:var(--ink);cursor:pointer;min-height:46px;box-shadow:0 1px 0 #0001}
+.tab[aria-selected=true]{background:var(--cyan);color:#fff}
+main{max-width:860px;margin:0 auto;padding:22px max(4vw,14px) 48px}
+.box{background:var(--box);border:3px dashed var(--dash);border-radius:24px;padding:clamp(16px,3vw,28px);margin-bottom:22px}
+h2{margin:0 0 4px;font-size:26px;color:var(--pink);line-height:1.15}
+.hint{margin:0 0 14px;color:var(--soft);font-size:16px}
+.q{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+.fr{font-size:clamp(22px,4vw,30px);font-weight:600;margin:0;line-height:1.2;color:var(--ink)}
+.spk{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--cyan);color:#fff;cursor:pointer;display:grid;place-items:center}
+.spk svg{width:26px;height:26px}
+.pic{display:flex;justify-content:center;margin:4px 0 14px}
+.pic svg{width:min(320px,80vw);height:auto;border-radius:20px;background:#fff;box-shadow:0 3px 0 #0001}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}
+.opts.t{grid-template-columns:1fr}
+.opt{border:3px solid transparent;border-radius:20px;background:var(--card);color:var(--ink);cursor:pointer;padding:10px;min-height:56px;font:600 20px Nunito,sans-serif;box-shadow:0 3px 0 #0002;transition:transform .15s}
+.opt svg{width:100%;height:auto;display:block;background:#fff;border-radius:14px}
+.opt:hover{transform:translateY(-2px)}
+.opt.good{border-color:var(--good);background:light-dark(#e3f7ea,#183224)}
+.opt.bad{border-color:var(--bad);animation:shake .4s}
+.opt:disabled{cursor:default}
+button:focus-visible{outline:4px solid #ffc83d;outline-offset:2px}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{50%{transform:scale(1.25)}}
+.pop{animation:pop .4s}
+.fb{min-height:28px;margin:14px 0 6px;font-weight:800;font-size:19px}
+.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.next{border:0;border-radius:30px;background:var(--pink);color:#fff;font:700 20px Fredoka,sans-serif;padding:12px 28px;cursor:pointer;min-height:50px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.chip{border:2px solid var(--dash);background:var(--card);color:var(--ink);border-radius:24px;padding:8px 16px;font:700 17px Nunito,sans-serif;cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.lbl{font-weight:800;color:var(--soft);font-size:15px;margin-top:8px}
+.build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:18px;align-items:start}
+.build .face svg{width:100%;background:#fff;border-radius:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:12px}
+.card{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:14px 12px;cursor:pointer;text-align:center;min-height:96px;box-shadow:0 3px 0 #0002}
+.card b{display:block;font:600 21px Fredoka,sans-serif;color:var(--cyan)}
+.card span{display:block;margin-top:6px;font-size:17px;color:var(--soft)}
+.card.open span{color:var(--pink);font-weight:800}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pairs .col{display:grid;gap:10px}
+.pairs .opt{font-size:18px}
+.pairs .opt.sel{border-color:var(--cyan)}
+.ward{display:flex;flex-wrap:wrap;gap:8px;min-height:64px}
+.ward svg{width:60px;height:60px;background:#fff;border-radius:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:10px}
+.grid .opt.sel{border-color:var(--cyan);background:light-dark(#e3f4fc,#1c2a3c)}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0 16px}
+.slot{width:46px;height:56px;border-bottom:4px solid var(--pink);background:var(--card);border-radius:10px 10px 0 0;display:grid;place-items:center;font:700 30px Fredoka,sans-serif;color:var(--pink)}
+.tiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tile{width:56px;height:56px;border:0;border-radius:14px;background:var(--cyan);color:#fff;font:700 28px Fredoka,sans-serif;cursor:pointer;box-shadow:0 3px 0 #0003}
+.tile:disabled{opacity:.2;cursor:default}
+.tile.bad{background:var(--bad);animation:shake .4s}
+.maze{background:#3f8a32;border-radius:18px;padding:8px;display:grid;gap:0;max-width:560px;margin:0 auto}
+.sign{text-align:center;font:700 16px Fredoka,sans-serif;color:#fff;padding:4px 0 6px}
+.sign.exit{color:#ffd84a}
+.lane{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#f4e2b8;min-height:58px;border-radius:8px}
+.lane>div{display:grid;place-items:center}
+.hero{width:52px;height:52px;animation:pop .5s}
+.hero svg{width:100%;height:100%}
+.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:6px 8px;background:repeating-linear-gradient(45deg,#3f8a32 0 8px,#367a2b 8px 16px)}
+.door{min-height:50px;border:3px solid #8b5a2b;border-radius:12px 12px 4px 4px;background:#fff3d6;color:#3a2a10;font:700 16px Nunito,sans-serif;cursor:pointer;padding:4px;overflow-wrap:anywhere}
+.door.locked{background:#2f6a24;border-color:#2f6a24;cursor:default}
+.door.shut{background:#2f6a24;border-color:#2f6a24}
+.door.open{background:#c9f0d4;border-color:var(--good);color:#145a2e}
+.door.dead{background:#ffd9d9;border-color:var(--bad);color:var(--bad)}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:600px){.build{grid-template-columns:1fr}.build .face{order:-1;max-width:200px;margin:0 auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Je parle français! 2</h1><p>Усі слова уроків: місяці, одяг, зоопарк, кольори, канікули</p></div>
+  <div class="stars" aria-live="polite"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#ffc83d" stroke="#f0a400" stroke-width="1.2" stroke-linejoin="round"/></svg><span id="stars">0</span><small id="tot"></small></div>
+</header>
+<nav role="tablist">
+  <button class="tab" role="tab" data-t="words">Слова</button>
+  <button class="tab" role="tab" data-t="months">Місяці <span class="ts"></span></button>
+  <button class="tab" role="tab" data-t="clothes">Одяг <span class="ts"></span></button>
+  <button class="tab" role="tab" data-t="zoo">Зоопарк <span class="ts"></span></button>
+  <button class="tab" role="tab" data-t="colors">Кольори <span class="ts"></span></button>
+  <button class="tab" role="tab" data-t="letters">Букви <span class="ts"></span></button>
+  <button class="tab" role="tab" data-t="pairs">Пари <span class="ts"></span></button>
+  <button class="tab" role="tab" data-t="maze">Лабіринт <span class="ts"></span></button>
+</nav>
+<main id="app"></main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>';
+let voices=[];
+function loadV(){try{voices=speechSynthesis.getVoices()}catch(e){}}
+loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace('…',''));u.lang='fr-FR';u.rate=.8;const v=voices.find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+/* fixed number of tasks: 4+4+4+4 + 4 letters + 5 pairs + 5 maze = 30 stars max */
+const MAX={months:12,clothes:10,zoo:12,colors:10,letters:12,pairs:52,maze:18},N={months:12,clothes:10,zoo:12,colors:10,letters:12,pairs:9,maze:18};
+const TOTAL=Object.values(MAX).reduce((a,b)=>a+b,0),PSIZE=6,MSIZE=6;
+let P={};try{P=JSON.parse(localStorage.getItem('fr8p2'))||{}}catch(e){P={}}
+for(const k in MAX){if(!P[k]||typeof P[k].i!=='number')P[k]={i:0,s:0};P[k].i=Math.min(Math.max(P[k].i|0,0),N[k]);P[k].s=Math.min(Math.max(P[k].s|0,0),MAX[k])}
+const save=()=>{try{localStorage.setItem('fr8p2',JSON.stringify(P))}catch(e){}};
+function total(){$('#tot').textContent='/ '+TOTAL;const t=Object.keys(MAX).reduce((a,k)=>a+P[k].s,0);$('#stars').textContent=t;
+  document.querySelectorAll('.tab').forEach(b=>{const k=b.dataset.t,s=b.querySelector('.ts');if(s&&MAX[k])s.textContent=P[k].s+'/'+MAX[k]});return t}
+function win(sec){if(P[sec].s<MAX[sec])P[sec].s++;save();total();const p=$('#stars').parentNode;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}
+const BIGSTAR='<svg viewBox="0 0 24 24" width="84" height="84"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#ffc83d" stroke="#f0a400" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+function finish(box,sec,restart){
+  const t=total();
+  box.innerHTML=`<div class="done">${BIGSTAR}<p class="fr">Bravo! Розділ пройдено!</p><p class="big">Зірочок у цьому розділі: <b>${P[sec].s} з ${MAX[sec]}</b></p><p>Усього: <b>${t} з ${TOTAL}</b>${t===TOTAL?' — Félicitations! Bientôt les vacances! Усі зірочки зібрано!':''}</p><button class="next">Пройти ще раз</button><p class="note">Нове проходження починає зірочки цього розділу з нуля.</p></div>`;
+  box.querySelector('.next').onclick=()=>{P[sec]={i:0,s:0};save();total();restart()};
+}
+/* runs a section: a fixed list of tasks, progress kept between visits */
+function run(box,sec,gen,make){
+  const list=gen();
+  const step=()=>{if(P[sec].i>=N[sec])return finish(box,sec,()=>run(box,sec,gen,make));make(box,list[P[sec].i],P[sec].i,step)};
+  step();
+}
+const done=sec=>{P[sec].i++;save()};
+
+const VOC={
+ 'Місяці':[['janvier','январь'],['février','февраль'],['mars','март'],['avril','апрель'],['mai','май'],['juin','июнь'],['juillet','июль'],['août','август'],['septembre','сентябрь'],['octobre','октябрь'],['novembre','ноябрь'],['décembre','декабрь']],
+ 'Одяг':[['un chapeau','шапка'],['un manteau','пальто'],['un blouson','куртка'],['une écharpe','шарф'],['un T-shirt','футболка'],['un short','шорти'],['des moufles','рукавички'],['des bottes','чоботи'],['des chaussures','взуття'],['des sandales','сандалі']],
+ 'Зоопарк':[['On va au zoo ?','Ходімо в зоопарк?'],['un lion','лев'],['un ours','ведмідь'],['un loup','вовк'],['un kangourou','кенгуру'],['un crocodile','крокодил'],['un chameau','верблюд'],['un singe','мавпа'],['un éléphant','слон'],['un zèbre','зебра'],['un hippopotame','гіпопотам'],['une girafe','жирафа'],['un tigre','тигр'],['grand','великий'],['grande','велика'],['petit','маленький'],['rousse','руда']],
+ 'Кольори':[['rouge','червоний'],['bleu','синій'],['vert','зелений'],['jaune','жовтий'],['noir','чорний'],['blanc','білий'],['rose','рожевий'],['gris','сірий'],['orange','помаранчевий'],['marron','коричневий']],
+ 'Канікули':[['bientôt','скоро'],['les vacances','канікули'],['Bientôt les vacances!','Скоро канікули!']]
+};
+
+/* generic question */
+function ask(box,{sec,prog,q,uk,pic,opts,cls,onWin,again}){
+  let tried=false;
+  box.innerHTML=`<p class="prog">${prog}</p><div class="q"><button class="spk" aria-label="Послухати">${SPK}</button><p class="fr"></p></div>${pic?`<div class="pic">${pic}</div>`:''}<div class="opts ${cls||''}">${opts.map((o,i)=>`<button class="opt ${cls||''}" data-i="${i}">${o.html}</button>`).join('')}</div><p class="fb"></p><button class="next" hidden>Далі →</button>`;
+  box.querySelector('.fr').textContent=q;
+  box.querySelector('.spk').onclick=()=>say(q);
+  const fb=box.querySelector('.fb'),nx=box.querySelector('.next');
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const o=opts[+b.dataset.i];
+    if(o.say)say(o.say);
+    if(o.ok){b.classList.add('good');box.querySelectorAll('.opt').forEach(x=>x.disabled=true);fb.className='fb ok';
+      fb.textContent=(tried?'Правильно! (зірочка дається лише з першої спроби) ':'Bravo! +1 ★  ')+(uk||'');
+      if(!tried)win(sec);done(sec);if(!o.say)say('Bravo!');
+      nx.textContent=P[sec].i>=N[sec]?'Готово ★':'Далі →';nx.hidden=false;nx.focus();onWin&&onWin()}
+    else{tried=true;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');fb.className='fb no';fb.textContent='Essaie encore! Спробуй ще раз!'}
+  });
+  nx.onclick=again;
+}
+
+const prog=(sec,i)=>`Завдання ${i+1} з ${N[sec]}`;
+/* ---------- months ---------- */
+const M=[['janvier','январь'],['février','февраль'],['mars','март'],['avril','апрель'],['mai','май'],['juin','июнь'],['juillet','июль'],['août','август'],['septembre','сентябрь'],['octobre','октябрь'],['novembre','ноябрь'],['décembre','декабрь']];
+const SEAS=m=>m===11||m<2?0:m<5?1:m<8?2:3;
+const SCOL=['#3d97d9','#3fae4f','#e7a500','#e0661f'];
+const flake=(x,y,r,c)=>`<g stroke="${c}" stroke-width="2.5" stroke-linecap="round">${[0,60,120].map(a=>`<line x1="${x}" y1="${y-r}" x2="${x}" y2="${y+r}" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g>`;
+const sunI=(x,y,r)=>`<g stroke="#f5a300" stroke-width="3" stroke-linecap="round">${[...Array(8)].map((_,i)=>{const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);return `<line x1="${(x+c*(r+3)).toFixed(1)}" y1="${(y+s*(r+3)).toFixed(1)}" x2="${(x+c*(r+8)).toFixed(1)}" y2="${(y+s*(r+8)).toFixed(1)}"/>`}).join('')}</g><circle cx="${x}" cy="${y}" r="${r}" fill="#ffc83d"/>`;
+const SICON=[
+ (x,y)=>flake(x,y,9,'#3d97d9'),
+ (x,y)=>`<g fill="#ff8cc6">${[0,72,144,216,288].map(a=>`<circle cx="${(x+6*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(y+6*Math.sin(a*Math.PI/180)).toFixed(1)}" r="4.5"/>`).join('')}</g><circle cx="${x}" cy="${y}" r="3.5" fill="#ffc83d"/>`,
+ (x,y)=>sunI(x,y,6),
+ (x,y)=>`<ellipse cx="${x}" cy="${y}" rx="10" ry="5.5" fill="#e0661f" transform="rotate(-35 ${x} ${y})"/><line x1="${x-8}" y1="${y+6}" x2="${x+7}" y2="${y-5}" stroke="#a5410d" stroke-width="1.5"/>`
+];
+function cal(m,ox,unknown){
+  const s=unknown?null:SEAS(m),c=unknown?'#9aa3ae':SCOL[s];
+  return `<g transform="translate(${ox} 0)"><rect x="6" y="10" width="88" height="84" rx="10" fill="#fff" stroke="#c9d3de" stroke-width="2"/><path d="M6 20Q6 10 16 10H84Q94 10 94 20V34H6Z" fill="${c}"/><g fill="#555"><rect x="26" y="4" width="6" height="14" rx="3"/><rect x="68" y="4" width="6" height="14" rx="3"/></g><text x="50" y="29" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#fff">${unknown?'?':M[m][1]}</text><text x="${unknown?50:42}" y="76" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="34" fill="${c}">${unknown?'?':m+1}</text>${unknown?'':SICON[s](76,78)}</g>`;
+}
+const calSvg=(...parts)=>`<svg viewBox="0 0 ${parts.length*100} 100" role="img" aria-label="календар">${parts.join('')}</svg>`;
+function monthsGen(){return shuffle([...Array(12).keys()]).map((m,k)=>k%2?{m:(m+11)%12,type:'after'}:{m,type:'tr'})}
+function monthsQuiz(box,t,i,next){
+  const m=t.m,base={sec:'months',prog:prog('months',i),cls:'t',again:next};
+  if(t.type==='tr'){
+    const o=shuffle([m,...shuffle([...Array(12).keys()].filter(x=>x!==m)).slice(0,2)]);
+    ask(box,{...base,q:'Quel mois?',uk:`${M[m][0]} — ${M[m][1]}`,pic:calSvg(cal(m,0)),opts:o.map(x=>({html:M[x][0],say:M[x][0],ok:x===m}))});
+  }else{
+    const n=(m+1)%12,o=shuffle([n,...shuffle([...Array(12).keys()].filter(x=>x!==m&&x!==n)).slice(0,2)]);
+    ask(box,{...base,q:`Après ${M[m][0]}, c’est…?`,uk:`${M[m][0]} → ${M[n][0]} (${M[m][1]} → ${M[n][1]})`,pic:calSvg(cal(m,0),`<path d="M98 52H112M106 45L114 52L106 59" fill="none" stroke="#e6007e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,cal(n,116,true)).replace('viewBox="0 0 300 100"','viewBox="0 0 216 100"'),opts:o.map(x=>({html:M[x][0],say:M[x][0],ok:x===n}))});
+  }
+}
+
+/* ---------- clothes for the weather ---------- */
+const mit=(ox)=>`<g transform="translate(${ox} 0)"><path d="M18 82V46Q18 28 32 28Q46 28 46 46V82Z" fill="#e5484d"/><path d="M19 58Q6 54 9 42Q13 34 20 44" fill="#e5484d"/><rect x="16" y="76" width="32" height="12" rx="4" fill="#fff" stroke="#e5484d" stroke-width="2"/></g>`;
+const boot=(ox)=>`<g transform="translate(${ox} 0)"><path d="M14 16H36V64H50Q58 64 58 76V84H14Z" fill="#6b4226"/><rect x="12" y="84" width="48" height="6" rx="2" fill="#3e2614"/><rect x="14" y="16" width="22" height="7" fill="#8a5a33"/></g>`;
+const shoe=(ox,oy)=>`<g transform="translate(${ox} ${oy})"><path d="M8 70Q10 54 24 54H32Q36 64 46 66Q56 68 56 78V82H8Z" fill="#2b2b33"/><rect x="6" y="82" width="52" height="5" rx="2" fill="#8a8f99"/><g stroke="#fff" stroke-width="2"><line x1="30" y1="60" x2="36" y2="56"/><line x1="34" y1="64" x2="40" y2="60"/></g></g>`;
+const sand=(cx)=>`<ellipse cx="${cx}" cy="56" rx="13" ry="32" fill="#c48a4e"/><g stroke="#e5484d" stroke-width="6" stroke-linecap="round"><line x1="${cx-12}" y1="40" x2="${cx+12}" y2="40"/><line x1="${cx-12}" y1="62" x2="${cx+12}" y2="62"/></g>`;
+const CLO=[
+ {fr:'un chapeau',uk:'шапка',w:'cold',d:'<path d="M20 72Q20 28 50 28Q80 28 80 72Z" fill="#e5484d"/><rect x="16" y="64" width="68" height="16" rx="7" fill="#fff" stroke="#e5484d" stroke-width="3"/><circle cx="50" cy="22" r="10" fill="#fff" stroke="#e5484d" stroke-width="3"/>'},
+ {fr:'un manteau',uk:'пальто',w:'cold',d:'<path d="M36 8H64L86 22L82 62L72 58V94H28V58L18 62L14 22Z" fill="#7a5230"/><path d="M36 8L50 30L64 8" fill="#5c3c22"/><line x1="50" y1="30" x2="50" y2="94" stroke="#5c3c22" stroke-width="2"/><g fill="#f2c14e"><circle cx="56" cy="44" r="3"/><circle cx="56" cy="62" r="3"/><circle cx="56" cy="80" r="3"/></g>'},
+ {fr:'un blouson',uk:'куртка',w:'cold',d:'<path d="M34 18H66L88 30L82 54L74 50V76H26V50L18 54L12 30Z" fill="#2f8fe0"/><rect x="25" y="72" width="50" height="9" rx="4" fill="#1f6fb5"/><path d="M38 18Q50 30 62 18" fill="#1f6fb5"/><line x1="50" y1="24" x2="50" y2="80" stroke="#dfe6ee" stroke-width="3"/>'},
+ {fr:'une écharpe',uk:'шарф',w:'cold',d:'<path d="M20 24Q50 46 80 24L80 38Q50 60 20 38Z" fill="#3fae4f"/><rect x="58" y="38" width="16" height="48" rx="3" fill="#3fae4f"/><rect x="58" y="52" width="16" height="6" fill="#ffc83d"/><rect x="58" y="68" width="16" height="6" fill="#ffc83d"/><g stroke="#3fae4f" stroke-width="2.5"><line x1="61" y1="86" x2="61" y2="94"/><line x1="66" y1="86" x2="66" y2="94"/><line x1="71" y1="86" x2="71" y2="94"/></g>'},
+ {fr:'un T-shirt',uk:'футболка',w:'hot',d:'<path d="M34 18Q50 28 66 18L88 32L78 46L70 42V86H30V42L22 46L12 32Z" fill="#ffc83d"/><path d="M36 19Q50 30 64 19" fill="none" stroke="#e7a500" stroke-width="3"/>'},
+ {fr:'un short',uk:'шорти',w:'hot',d:'<path d="M22 24H78L84 76H56L50 48L44 76H16Z" fill="#2f8fe0"/><rect x="22" y="24" width="56" height="9" fill="#1f6fb5"/>'},
+ {fr:'des moufles',uk:'рукавички',w:'cold',d:mit(0)+mit(42)},
+ {fr:'des bottes',uk:'чоботи',w:'cold',d:boot(-4)+boot(38)},
+ {fr:'des chaussures',uk:'взуття',w:null,d:shoe(-2,-22)+shoe(40,4)},
+ {fr:'des sandales',uk:'сандалі',w:'hot',d:sand(32)+sand(68)}
+];
+const cloSvg=c=>`<svg viewBox="0 0 100 100" role="img" aria-label="одяг">${c.d}</svg>`;
+function clothesGen(){return shuffle(CLO).map((c,k)=>c.w&&k%2?{type:'w',w:c.w,c}:{type:'name',c})}
+function clothesQuiz(box,t,i,next){
+  const base={sec:'clothes',prog:prog('clothes',i),again:next};
+  if(t.type==='name'){
+    const o=shuffle([t.c,...shuffle(CLO.filter(x=>x!==t.c)).slice(0,2)]);
+    ask(box,{...base,cls:'t',q:'Qu’est-ce que c’est?',uk:`${t.c.fr} — ${t.c.uk}`,pic:cloSvg(t.c),opts:o.map(x=>({html:x.fr,say:x.fr,ok:x===t.c}))});
+  }else{
+    const other=t.w==='cold'?'hot':'cold',right=t.c,o=shuffle([right,...shuffle(CLO.filter(x=>x.w===other)).slice(0,2)]);
+    const q=t.w==='cold'?'Il fait froid. Qu’est-ce que tu mets?':'Il fait chaud. Qu’est-ce que tu mets?';
+    ask(box,{...base,q,uk:`${t.w==='cold'?'Холодно':'Тепло'}: ${right.fr} — ${right.uk}`,pic:`<svg viewBox="0 0 120 70" role="img" aria-label="погода"><rect width="120" height="70" fill="${t.w==='cold'?'#e6f1fb':'#fff4d6'}"/>${t.w==='cold'?[[20,18],[50,40],[84,20],[104,48],[36,58]].map(([x,y])=>flake(x,y,7,'#3d97d9')).join(''):sunI(60,35,16)}</svg>`,
+      opts:o.map(x=>({html:cloSvg(x),say:x.fr,ok:x===right}))});
+  }
+}
+
+/* ---------- colours ---------- */
+const COLS=[['rouge','червоний','#e5484d'],['bleu','синій','#2f6fe0'],['vert','зелений','#3fae4f'],['jaune','жовтий','#ffd23d'],['noir','чорний','#2b2b33'],['rose','рожевий','#ff8cc6'],['gris','сірий','#a3a9b3'],['orange','помаранчевий','#f39a2b'],['marron','коричневий','#8b5a2b'],['blanc','білий','#ffffff']];
+const splash=c=>`<svg viewBox="0 0 120 100" role="img" aria-label="фарба"><rect width="120" height="100" fill="#fff"/><path d="M60 14C74 12 78 26 90 24C104 22 108 40 98 48C92 54 104 64 94 74C86 82 74 74 66 84C58 92 44 88 40 78C36 70 22 76 18 64C14 52 26 48 24 38C22 26 36 22 44 24C50 26 52 16 60 14Z" fill="${c}" stroke="#b8c2cc" stroke-width="1.5"/><circle cx="104" cy="20" r="5" fill="${c}"/><circle cx="16" cy="86" r="6" fill="${c}"/><circle cx="96" cy="88" r="4" fill="${c}"/></svg>`;
+const PAINT=[{fr:'un T-shirt',base:'#ffc83d',i:4},{fr:'un short',base:'#2f8fe0',i:5},{fr:'un chapeau',base:'#e5484d',i:0}];
+const painted=(p,c)=>`<svg viewBox="0 0 100 100" role="img" aria-label="одяг">${CLO[p.i].d.split(p.base).join(c)}</svg>`;
+function colorsGen(){return shuffle(COLS).map((c,k)=>({c,type:k%2&&c[0]!=='blanc'?'thing':'name',p:rnd(PAINT)}))}
+function colorsQuiz(box,t,i,next){
+  const base={sec:'colors',prog:prog('colors',i),again:next,uk:`${t.c[0]} — ${t.c[1]}`};
+  const others=n=>shuffle(COLS.filter(x=>x!==t.c&&(t.type==='name'||x[0]!=='blanc'))).slice(0,n);
+  if(t.type==='name'){const o=shuffle([t.c,...others(2)]);
+    ask(box,{...base,cls:'t',q:'C’est quelle couleur?',pic:splash(t.c[2]),opts:o.map(x=>({html:x[0],say:x[0],ok:x===t.c}))})}
+  else{const o=shuffle([t.c,...others(2)]);
+    ask(box,{...base,q:`Trouve ${t.p.fr} ${t.c[0]}!`,uk:`${t.p.fr} ${t.c[0]} — ${CLO[t.p.i].uk}: ${t.c[1]}`,opts:o.map(x=>({html:painted(t.p,x[2]),say:`${t.p.fr} ${x[0]}`,ok:x===t.c}))})}
+}
+
+/* ---------- zoo ---------- */
+const eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#1d1d1d"/><circle cx="${x+1.2}" cy="${y-1.2}" r="1.1" fill="#fff"/>`;
+const ZOO=[
+ {fr:'un lion',uk:'лев',d:`<g fill="#b85c1a">${[...Array(14)].map((_,k)=>{const a=k*Math.PI/7;return `<circle cx="${(50+32*Math.cos(a)).toFixed(1)}" cy="${(52+32*Math.sin(a)).toFixed(1)}" r="13"/>`}).join('')}</g><circle cx="35" cy="32" r="8" fill="#f2b04a"/><circle cx="65" cy="32" r="8" fill="#f2b04a"/><circle cx="50" cy="54" r="27" fill="#f2b04a"/>${eye(41,48)}${eye(59,48)}<ellipse cx="50" cy="65" rx="13" ry="10" fill="#fde3b0"/><path d="M45 59H55L50 65Z" fill="#5a3a2a"/><path d="M44 70Q50 74 56 70" fill="none" stroke="#5a3a2a" stroke-width="2"/>`},
+ {fr:'un tigre',uk:'тигр',d:`<circle cx="24" cy="26" r="10" fill="#f39a2b"/><circle cx="76" cy="26" r="10" fill="#f39a2b"/><circle cx="24" cy="26" r="5" fill="#fff"/><circle cx="76" cy="26" r="5" fill="#fff"/><circle cx="50" cy="54" r="34" fill="#f39a2b"/><g fill="#222"><path d="M44 22L50 36L56 22Z"/><path d="M17 46L32 50L17 56Z"/><path d="M83 46L68 50L83 56Z"/><path d="M19 64L32 62L22 72Z"/><path d="M81 64L68 62L78 72Z"/></g><ellipse cx="42" cy="68" rx="11" ry="9" fill="#fff"/><ellipse cx="58" cy="68" rx="11" ry="9" fill="#fff"/>${eye(38,48)}${eye(62,48)}<path d="M45 60H55L50 66Z" fill="#e85d8a"/>`},
+ {fr:'un ours',uk:'ведмідь',d:`<circle cx="24" cy="26" r="12" fill="#8b5a2b"/><circle cx="76" cy="26" r="12" fill="#8b5a2b"/><circle cx="24" cy="26" r="6" fill="#c99a6a"/><circle cx="76" cy="26" r="6" fill="#c99a6a"/><circle cx="50" cy="54" r="34" fill="#8b5a2b"/><ellipse cx="50" cy="66" rx="16" ry="12" fill="#d9b38c"/><ellipse cx="50" cy="61" rx="6" ry="4.5" fill="#222"/>${eye(38,46)}${eye(62,46)}<path d="M45 70Q50 74 55 70" fill="none" stroke="#222" stroke-width="2"/>`},
+ {fr:'un loup',uk:'вовк',d:`<path d="M18 40L24 6L42 26Z" fill="#6f7680"/><path d="M82 40L76 6L58 26Z" fill="#6f7680"/><path d="M16 34Q50 14 84 34L50 94Z" fill="#8c939c"/><path d="M36 60L50 94L64 60Q50 54 36 60Z" fill="#e6e8eb"/><ellipse cx="50" cy="88" rx="6" ry="4" fill="#222"/>${eye(38,44)}${eye(62,44)}`},
+ {fr:'un singe',uk:'мавпа',d:`<circle cx="18" cy="50" r="12" fill="#8b5a2b"/><circle cx="82" cy="50" r="12" fill="#8b5a2b"/><circle cx="18" cy="50" r="6" fill="#f0c9a0"/><circle cx="82" cy="50" r="6" fill="#f0c9a0"/><circle cx="50" cy="50" r="32" fill="#8b5a2b"/><g fill="#f0c9a0"><circle cx="40" cy="44" r="12"/><circle cx="60" cy="44" r="12"/><ellipse cx="50" cy="64" rx="20" ry="14"/></g>${eye(41,45)}${eye(59,45)}<circle cx="47" cy="58" r="1.6" fill="#5a3a2a"/><circle cx="53" cy="58" r="1.6" fill="#5a3a2a"/><path d="M41 66Q50 74 59 66" fill="none" stroke="#5a3a2a" stroke-width="2.4" stroke-linecap="round"/>`},
+ {fr:'un éléphant',uk:'слон',d:`<ellipse cx="22" cy="46" rx="20" ry="26" fill="#98a2ad"/><ellipse cx="78" cy="46" rx="20" ry="26" fill="#98a2ad"/><ellipse cx="50" cy="44" rx="24" ry="26" fill="#b3bcc6"/><path d="M50 58Q49 84 62 88" fill="none" stroke="#b3bcc6" stroke-width="13" stroke-linecap="round"/><path d="M38 62Q34 72 30 72M62 62Q66 72 70 72" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>${eye(41,40)}${eye(59,40)}`},
+ {fr:'un zèbre',uk:'зебра',d:`<path d="M30 16L36 2L44 18Z" fill="#fff" stroke="#222" stroke-width="2"/><path d="M70 16L64 2L56 18Z" fill="#fff" stroke="#222" stroke-width="2"/><ellipse cx="50" cy="50" rx="22" ry="38" fill="#fff" stroke="#222" stroke-width="2"/><g stroke="#222" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M33 26Q42 30 46 26"/><path d="M67 26Q58 30 54 26"/><path d="M29 52Q36 56 38 50"/><path d="M71 52Q64 56 62 50"/><path d="M42 18Q50 24 58 18"/></g><ellipse cx="50" cy="78" rx="16" ry="11" fill="#555"/><circle cx="44" cy="80" r="2" fill="#111"/><circle cx="56" cy="80" r="2" fill="#111"/>${eye(39,40)}${eye(61,40)}`},
+ {fr:'un hippopotame',uk:'гіпопотам',d:`<circle cx="30" cy="22" r="7" fill="#8e7ea8"/><circle cx="70" cy="22" r="7" fill="#8e7ea8"/><ellipse cx="50" cy="42" rx="28" ry="22" fill="#8e7ea8"/><ellipse cx="50" cy="70" rx="36" ry="22" fill="#a493bf"/><ellipse cx="38" cy="64" rx="4" ry="6" fill="#5e4f78"/><ellipse cx="62" cy="64" rx="4" ry="6" fill="#5e4f78"/><path d="M34 80Q50 88 66 80" fill="none" stroke="#5e4f78" stroke-width="2.5"/>${eye(38,38)}${eye(62,38)}`},
+ {fr:'une girafe',uk:'жирафа',d:`<rect x="40" y="38" width="16" height="62" fill="#f2c14e"/><g fill="#b87333"><circle cx="46" cy="52" r="4"/><circle cx="51" cy="68" r="4.5"/><circle cx="45" cy="84" r="4"/><circle cx="52" cy="94" r="3.5"/></g><g stroke="#b87333" stroke-width="3"><line x1="50" y1="22" x2="48" y2="8"/><line x1="60" y1="22" x2="62" y2="8"/></g><circle cx="48" cy="8" r="3.5" fill="#b87333"/><circle cx="62" cy="8" r="3.5" fill="#b87333"/><ellipse cx="62" cy="30" rx="24" ry="13" fill="#f2c14e"/><ellipse cx="80" cy="34" rx="7" ry="6" fill="#e0a84a"/><ellipse cx="42" cy="20" rx="7" ry="4" fill="#f2c14e" transform="rotate(-25 42 20)"/>${eye(60,26)}`},
+ {fr:'un kangourou',uk:'кенгуру',d:`<path d="M36 80Q16 88 6 96" fill="none" stroke="#c48a4e" stroke-width="9" stroke-linecap="round"/><ellipse cx="50" cy="64" rx="20" ry="26" fill="#c48a4e"/><ellipse cx="54" cy="70" rx="11" ry="14" fill="#e3b680"/><ellipse cx="56" cy="94" rx="18" ry="5" fill="#a8723c"/><ellipse cx="58" cy="44" rx="4" ry="9" fill="#a8723c" transform="rotate(-20 58 44)"/><ellipse cx="62" cy="30" rx="14" ry="11" fill="#c48a4e"/><ellipse cx="74" cy="34" rx="7" ry="5" fill="#c48a4e"/><ellipse cx="56" cy="14" rx="4" ry="11" fill="#c48a4e"/><ellipse cx="65" cy="13" rx="4" ry="11" fill="#c48a4e"/><circle cx="79" cy="33" r="2" fill="#222"/>${eye(64,27)}`},
+ {fr:'un crocodile',uk:'крокодил',d:`<g fill="#3f8a32"><path d="M28 50L32 42L36 50ZM40 49L44 41L48 49ZM52 49L56 41L60 49Z"/><rect x="26" y="66" width="9" height="14" rx="3"/><rect x="54" y="66" width="9" height="14" rx="3"/></g><path d="M2 60Q20 46 50 48L96 54V66L50 72Q20 72 2 60Z" fill="#4f9a3a"/><g fill="#fff">${[70,76,82,88].map(x=>`<path d="M${x} 60L${x+3} 66L${x+6} 60Z"/>`).join('')}</g><line x1="62" y1="60" x2="96" y2="60" stroke="#2f6a24" stroke-width="2"/><circle cx="66" cy="46" r="6" fill="#4f9a3a"/>${eye(66,46)}`},
+ {fr:'un chameau',uk:'верблюд',d:`<g stroke="#b9883f" stroke-width="6" stroke-linecap="round"><line x1="30" y1="64" x2="28" y2="94"/><line x1="40" y1="66" x2="40" y2="94"/><line x1="58" y1="66" x2="58" y2="94"/><line x1="66" y1="64" x2="68" y2="94"/></g><circle cx="36" cy="44" r="12" fill="#d9a85b"/><circle cx="58" cy="44" r="12" fill="#d9a85b"/><ellipse cx="48" cy="56" rx="26" ry="14" fill="#d9a85b"/><path d="M70 54Q80 40 80 24" fill="none" stroke="#d9a85b" stroke-width="10" stroke-linecap="round"/><ellipse cx="86" cy="22" rx="10" ry="7" fill="#d9a85b"/>${eye(86,19)}`}
+];
+const zooSvg=a=>`<svg viewBox="0 0 100 100" role="img" aria-label="тварина">${a.d}</svg>`;
+function zooGen(){return shuffle(ZOO).map((a,k)=>({a,type:k%2?'find':'name'}))}
+function zooQuiz(box,t,i,next){
+  const base={sec:'zoo',prog:prog('zoo',i),again:next,uk:`${t.a.fr} — ${t.a.uk}`};
+  if(t.type==='name'){const o=shuffle([t.a,...shuffle(ZOO.filter(x=>x!==t.a)).slice(0,2)]);
+    ask(box,{...base,cls:'t',q:'Qui est-ce?',pic:zooSvg(t.a),opts:o.map(x=>({html:x.fr,say:x.fr,ok:x===t.a}))})}
+  else{const o=shuffle([t.a,...shuffle(ZOO.filter(x=>x!==t.a)).slice(0,3)]);
+    ask(box,{...base,q:`Trouve ${t.a.fr}!`,opts:o.map(x=>({html:zooSvg(x),say:x.fr,ok:x===t.a}))})}
+}
+
+/* ---------- pairs ---------- */
+/* ---------- pairs ---------- */
+const PAIRPOOL=['Місяці','Одяг','Зоопарк','Кольори'];
+const pairsGen=()=>{const all=shuffle(Object.values(VOC).flat()),g=[];for(let k=0;k<all.length;k+=PSIZE)g.push(all.slice(k,k+PSIZE));return g};
+/* two columns: French on the left, translations on the right, never on the same row */
+function pairs(box,set,round,next){
+  P.pairs.s=Math.min(P.pairs.s,round*PSIZE);save();total();
+  box.innerHTML=`<p class="prog">Гра ${round+1} з ${N.pairs} · ${set.length} пар</p><p class="hint">Натисни слово французькою зліва, потім його переклад справа.</p><div class="pairs"><div class="col" id="cf"></div><div class="col" id="cu"></div></div><p class="fb"></p><button class="next" hidden>Далі →</button>`;
+  const cf=box.querySelector('#cf'),cu=box.querySelector('#cu'),fb=box.querySelector('.fb'),nx=box.querySelector('.next');
+  const mk=(col,arr,side)=>arr.forEach(([f,u])=>{const b=document.createElement('button');b.className='opt t';b.textContent=side?u:f;b.dataset.f=f;b.dataset.side=side;col.appendChild(b)});
+  const L=shuffle(set);let R,n=0;do{R=shuffle(set);n++}while(n<200&&R.some((w,k)=>w===L[k]));
+  mk(cf,L,0);mk(cu,R,1);
+  let sel=null,found=0;
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(b.dataset.side==='0'){say(b.dataset.f);box.querySelectorAll('#cf .opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b;fb.textContent='';return}
+    if(!sel){fb.className='fb no';fb.textContent='Спочатку вибери французьке слово зліва';return}
+    if(b.dataset.f===sel.dataset.f){const first=!sel.dataset.err;[b,sel].forEach(x=>{x.classList.remove('sel');x.classList.add('good');x.disabled=true});sel=null;found++;if(first)win('pairs');fb.className='fb ok';fb.textContent=(first?'Bravo! +1 ★  ':'Правильно! (зірочка — лише з першої спроби)  ')+b.dataset.f+' — '+b.textContent;
+      if(found===set.length){fb.textContent='Super! Усі пари знайдено!';say('Super!');done('pairs');nx.textContent=P.pairs.i>=N.pairs?'Готово ★':'Наступна гра →';nx.hidden=false}}
+    else{sel.dataset.err=1;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');fb.className='fb no';fb.textContent='Essaie encore! Спробуй ще раз!'}
+  });
+  nx.onclick=next;
+}
+
+/* ---------- spelling ---------- */
+const bare=f=>f.replace(/^(un|une|des) /,'');
+const SPELL={
+ m:M.map((x,m)=>({w:x[0],uk:x[1],pic:()=>calSvg(cal(m,0))})),
+ c:CLO.map(c=>({w:bare(c.fr),uk:c.uk,pic:()=>cloSvg(c)})),
+ z:ZOO.map(a=>({w:bare(a.fr),uk:a.uk,pic:()=>zooSvg(a)})),
+ k:COLS.map(c=>({w:c[0],uk:c[1],pic:()=>splash(c[2])}))
+};
+const spellGen=()=>shuffle(Object.values(SPELL).flatMap(a=>shuffle(a).slice(0,3)));
+function spellQuiz(box,t,i,next){
+  let tried=false,pos=0;const L=[...t.w],tiles=shuffle(L);
+  box.innerHTML=`<p class="prog">${prog('letters',i)}</p><div class="q"><button class="spk" aria-label="Послухати">${SPK}</button><p class="fr">Склади слово: «${t.uk}»</p></div><div class="pic">${t.pic()}</div><div class="slots">${L.map(()=>'<span class="slot"></span>').join('')}</div><div class="tiles">${tiles.map((ch,j)=>`<button class="tile" data-j="${j}">${ch}</button>`).join('')}</div><p class="fb"></p><button class="next" hidden>Далі →</button>`;
+  const slots=box.querySelectorAll('.slot'),fb=box.querySelector('.fb'),nx=box.querySelector('.next');
+  box.querySelector('.spk').onclick=()=>say(t.w);
+  box.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
+    const ch=tiles[+b.dataset.j];
+    if(ch===L[pos]){slots[pos].textContent=ch;slots[pos].classList.add('full');b.disabled=true;pos++;fb.textContent='';
+      if(pos===L.length){if(!tried)win('letters');done('letters');say(t.w);fb.className='fb ok';fb.textContent=(tried?'Правильно! (зірочка — лише без помилок) ':'Bravo! +1 ★  ')+t.w+' — '+t.uk;
+        box.querySelectorAll('.tile').forEach(x=>x.disabled=true);nx.textContent=P.letters.i>=N.letters?'Готово ★':'Далі →';nx.hidden=false;nx.focus()}}
+    else{tried=true;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');fb.className='fb no';fb.textContent='Не ця літера. Спробуй ще!'}
+  });
+  nx.onclick=next;
+}
+
+/* ---------- maze ---------- */
+const HERO=()=>zooSvg(ZOO.find(a=>a.fr==='un singe'));
+function mazeGen(){
+  const pool=Object.values(VOC).flat(),qs=shuffle(pool).slice(0,N.maze),used=new Set(qs);
+  let rest=shuffle(pool.filter(w=>!used.has(w)));
+  return qs.map(w=>{const pick=[];while(pick.length<2){let x=rest.find(y=>y[1]!==w[1]&&!pick.includes(y));if(x){rest=rest.filter(y=>y!==x)}else{x=rnd(pool.filter(y=>y!==w&&y[1]!==w[1]&&!pick.includes(y)))}pick.push(x)}
+    const doors=shuffle([w,...pick]);return {w,doors,col:doors.indexOf(w)}});
+}
+function maze(box){
+  const all=mazeGen();let tried=false,rows;
+  const lane=(col,extra)=>`<div class="lane">${[0,1,2].map(c=>`<div>${c===col?`<div class="hero">${HERO()}</div>`:''}</div>`).join('')}${extra||''}</div>`;
+  const draw=(msg)=>{
+    const gi=P.maze.i;
+    if(gi>=N.maze)return finish(box,'maze',()=>maze(box));
+    const bi=Math.floor(gi/MSIZE),i=gi%MSIZE;rows=all.slice(bi*MSIZE,bi*MSIZE+MSIZE);
+    if(i===0&&msg&&msg[0]==='ok'&&gi>0&&!msg.shown){box.innerHTML=`<div class="done">${BIGSTAR}<p class="fr">SORTIE! Мавпочка вибралася!</p><p class="big">Лабіринт ${bi} з ${N.maze/MSIZE} пройдено.</p><button class="next">Наступний лабіринт →</button></div>`;box.querySelector('.next').onclick=()=>draw();return}
+    let h=`<p class="prog">Лабіринт ${bi+1} з ${N.maze/MSIZE} · перехрестя ${i+1} з ${MSIZE}</p><div class="q"><button class="spk" aria-label="Послухати">${SPK}</button><p class="fr">Яка дверка означає «${rows[i].w[1]}»?</p></div><div class="maze"><div class="sign">DÉPART · СТАРТ</div>`;
+    rows.forEach((r,k)=>{
+      h+=lane(k===i?(i===0?1:rows[i-1].col):-1);
+      h+=`<div class="wall">${r.doors.map((d,c)=>{const past=k<i,now=k===i;
+        const cls=past?(c===r.col?'door open':'door shut'):now?'door':'door locked';
+        return `<button class="${cls}" data-c="${c}" ${now?'':'disabled'}>${now||(past&&c===r.col)?d[0]:''}</button>`}).join('')}</div>`;
+    });
+    h+=`${lane(-1)}<div class="sign exit">SORTIE · ВИХІД</div></div><p class="fb ${msg?msg[0]:''}">${msg?msg[1]:''}</p>`;
+    box.innerHTML=h;
+    box.querySelector('.spk').onclick=()=>say(rows[i].w[0]);
+    box.querySelectorAll('.door:not(:disabled)').forEach(b=>b.onclick=()=>{
+      const c=+b.dataset.c,r=rows[i];say(r.doors[c][0]);
+      if(c===r.col){const first=!tried;if(first)win('maze');done('maze');tried=false;
+        b.classList.add('open');box.querySelectorAll('.door').forEach(x=>x.disabled=true);
+        setTimeout(()=>draw(['ok',(first?'Bravo! +1 ★  ':'Правильно!  ')+r.w[0]+' — '+r.w[1]]),700)}
+      else{tried=true;b.classList.add('dead');b.disabled=true;b.textContent='Тупик!';const fb=box.querySelector('.fb');fb.className='fb no';fb.textContent='Cul-de-sac! Це не та дверка, спробуй іншу.'}
+    });
+  };
+  draw();
+}
+
+/* ---------- words ---------- */
+function words(app){
+  let cur=Object.keys(VOC)[0];
+  app.innerHTML=`<section class="box"><h2>Mes mots · Мої слова</h2><p class="hint">Натисни на картку: почуєш слово і побачиш переклад.</p><div class="chips" id="wt">${Object.keys(VOC).map(k=>`<button class="chip" data-k="${k}">${k}</button>`).join('')}</div><div class="cards" id="wc"></div></section>`;
+  const draw=()=>{app.querySelectorAll('#wt .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.k===cur));
+    const wc=app.querySelector('#wc');wc.innerHTML='';
+    VOC[cur].forEach(([f,u])=>{const b=document.createElement('button');b.className='card';b.innerHTML='<b></b><span>?</span>';b.querySelector('b').textContent=f;b.onclick=()=>{say(f);b.classList.add('open');b.querySelector('span').textContent=u};wc.appendChild(b)})};
+  app.querySelectorAll('#wt .chip').forEach(c=>c.onclick=()=>{cur=c.dataset.k;draw()});
+  draw();
+}
+
+const VIEWS={
+ words,
+ months:app=>{app.innerHTML=`<section class="box"><h2>Les mois · Місяці</h2><p class="hint">Подивись на календар і вибери назву місяця французькою. Натисни на слово, щоб почути його.</p><div id="mq"></div></section>`;run($('#mq'),'months',monthsGen,monthsQuiz)},
+ clothes:app=>{app.innerHTML=`<section class="box"><h2>Quel temps fait-il? · Що одягнути?</h2><p class="hint">Назви річ або вибери, що одягнути в холод чи в спеку.</p><div id="cq"></div></section>`;run($('#cq'),'clothes',clothesGen,clothesQuiz)},
+ zoo:app=>{app.innerHTML=`<section class="box"><h2>On va au zoo? · Ходімо в зоопарк?</h2><p class="hint">Хто це? Вибери правильне слово або правильну тварину.</p><div id="zq"></div></section>`;run($('#zq'),'zoo',zooGen,zooQuiz)},
+ colors:app=>{app.innerHTML=`<section class="box"><h2>Les couleurs · Кольори</h2><p class="hint">Вибери назву кольору або річ потрібного кольору. Натисни на відповідь, щоб почути її.</p><div id="kq"></div></section>`;run($('#kq'),'colors',colorsGen,colorsQuiz)},
+ letters:app=>{app.innerHTML=`<section class="box"><h2>Écris le mot · Склади слово</h2><p class="hint">Натискай літери по порядку, щоб скласти французьке слово.</p><div id="lq"></div></section>`;run($('#lq'),'letters',spellGen,spellQuiz)},
+ maze:app=>{app.innerHTML=`<section class="box"><h2>Le labyrinthe · Лабіринт</h2><p class="hint">Допоможи мавпочці вибратися! На кожному перехресті відкрий дверку з правильним французьким словом.</p><div id="mz"></div></section>`;maze($('#mz'))},
+ pairs:app=>{app.innerHTML=`<section class="box"><h2>Trouve les paires · Знайди пари</h2><div id="pp"></div></section>`;run($('#pp'),'pairs',pairsGen,pairs)}
+};
+function show(t){if(!VIEWS[t])t='words';document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));VIEWS[t]($('#app'));try{localStorage.setItem('fr8tab2',t)}catch(e){}}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.t));
+let start='words';try{start=localStorage.getItem('fr8tab2')||'words'}catch(e){}
+total();show(start);
+}
+</script>
+</body>
+</html>
